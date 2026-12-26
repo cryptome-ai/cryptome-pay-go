@@ -32,6 +32,7 @@ func main() {
     payment, err := client.CreatePayment(&cryptomepay.CreatePaymentParams{
         OrderID:   fmt.Sprintf("ORDER_%d", time.Now().Unix()),
         Amount:    100.00,
+        Currency: "CNY",
         NotifyURL: "https://your-site.com/webhook",
         ChainType: cryptomepay.ChainBSC,
     })
@@ -72,6 +73,7 @@ client := cryptomepay.NewClientWithOptions(
 payment, err := client.CreatePayment(&cryptomepay.CreatePaymentParams{
     OrderID:     "ORDER_001",
     Amount:      100.00,           // CNY amount
+    Currency: "CNY",
     NotifyURL:   "https://...",    // Webhook URL
     RedirectURL: "https://...",    // Optional: redirect after payment
     ChainType:   cryptomepay.ChainBSC, // Optional: TRC20, BSC, POLYGON, ETH, ARBITRUM
@@ -206,6 +208,7 @@ func main() {
         payment, _ := client.CreatePayment(&cryptomepay.CreatePaymentParams{
             OrderID:   "ORDER_" + uuid.New().String(),
             Amount:    100.00,
+            Currency: "CNY",
             NotifyURL: "https://example.com/webhook",
         })
 

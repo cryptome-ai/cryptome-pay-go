@@ -10,6 +10,7 @@
 //	payment, err := client.CreatePayment(&cryptomepay.CreatePaymentParams{
 //	    OrderID:   "ORDER_001",
 //	    Amount:    100.00,
+//	    Currency: "CNY",
 //	    NotifyURL: "https://example.com/webhook",
 //	    ChainType: cryptomepay.ChainBSC,
 //	})
@@ -109,6 +110,7 @@ func NewClientWithOptions(apiKey, apiSecret string, opts ...Option) *Client {
 
 // CreatePaymentParams holds parameters for creating a payment
 type CreatePaymentParams struct {
+	Currency    string  `json:"currency"`
 	OrderID     string  `json:"order_id"`
 	Amount      float64 `json:"amount"`
 	NotifyURL   string  `json:"notify_url"`
@@ -118,15 +120,21 @@ type CreatePaymentParams struct {
 
 // PaymentData holds payment response data
 type PaymentData struct {
-	TradeID        string  `json:"trade_id"`
-	OrderID        string  `json:"order_id"`
-	Amount         float64 `json:"amount"`
-	ActualAmount   float64 `json:"actual_amount"`
-	Token          string  `json:"token"`
-	ChainType      string  `json:"chain_type"`
-	ChainName      string  `json:"chain_name"`
-	ExpirationTime int64   `json:"expiration_time"`
-	PaymentURL     string  `json:"payment_url"`
+	Currency       string   `json:"currency"`
+	IsTest         bool     `json:"is_test"`
+	PricingMode    string   `json:"pricing_mode"`
+	FxRate         *float64 `json:"fx_rate"`
+	FxSource       string   `json:"fx_source"`
+	FxLockedAt     *int64   `json:"fx_locked_at"`
+	TradeID        string   `json:"trade_id"`
+	OrderID        string   `json:"order_id"`
+	Amount         float64  `json:"amount"`
+	ActualAmount   float64  `json:"actual_amount"`
+	Token          string   `json:"token"`
+	ChainType      string   `json:"chain_type"`
+	ChainName      string   `json:"chain_name"`
+	ExpirationTime int64    `json:"expiration_time"`
+	PaymentURL     string   `json:"payment_url"`
 }
 
 // PaymentResponse is the API response for payment operations
@@ -139,16 +147,22 @@ type PaymentResponse struct {
 
 // OrderData holds order query data
 type OrderData struct {
-	TradeID            string  `json:"trade_id"`
-	OrderID            string  `json:"order_id"`
-	Amount             float64 `json:"amount"`
-	ActualAmount       float64 `json:"actual_amount"`
-	Token              string  `json:"token"`
-	ChainType          string  `json:"chain_type"`
-	Status             int     `json:"status"`
-	BlockTransactionID string  `json:"block_transaction_id"`
-	CreatedAt          string  `json:"created_at"`
-	PaidAt             string  `json:"paid_at"`
+	Currency           string   `json:"currency"`
+	IsTest             bool     `json:"is_test"`
+	PricingMode        string   `json:"pricing_mode"`
+	FxRate             *float64 `json:"fx_rate"`
+	FxSource           string   `json:"fx_source"`
+	FxLockedAt         *int64   `json:"fx_locked_at"`
+	TradeID            string   `json:"trade_id"`
+	OrderID            string   `json:"order_id"`
+	Amount             float64  `json:"amount"`
+	ActualAmount       float64  `json:"actual_amount"`
+	Token              string   `json:"token"`
+	ChainType          string   `json:"chain_type"`
+	Status             int      `json:"status"`
+	BlockTransactionID string   `json:"block_transaction_id"`
+	CreatedAt          string   `json:"created_at"`
+	PaidAt             string   `json:"paid_at"`
 }
 
 // OrderResponse is the API response for order queries
@@ -187,6 +201,8 @@ type ListOrdersParams struct {
 
 // WebhookPayload represents a webhook callback payload
 type WebhookPayload struct {
+	Currency           string  `json:"currency,omitempty"`
+	IsTest             *bool   `json:"is_test,omitempty"`
 	TradeID            string  `json:"trade_id"`
 	OrderID            string  `json:"order_id"`
 	Amount             float64 `json:"amount"`
@@ -222,7 +238,11 @@ type MerchantResponse struct {
 
 // CreatePayment creates a new payment order
 func (c *Client) CreatePayment(params *CreatePaymentParams) (*PaymentResponse, error) {
-	timestamp := fmt.Sprintf("%d", time.Now().Unix())
+	if params == nil || (params.Currency != "CNY" && params.Currency != "USDT" && params.Currency != "USD") {
+		return nil, fmt.Errorf("currency must be USDT, USD or CNY")
+	}
+	now := time.Now().Unix()
+	timestamp := fmt.Sprintf("%d", now)
 	nonce := generateNonce()
 
 	// Build params map for signing
@@ -231,6 +251,7 @@ func (c *Client) CreatePayment(params *CreatePaymentParams) (*PaymentResponse, e
 		"timestamp":  timestamp,
 		"nonce":      nonce,
 		"order_id":   params.OrderID,
+		"currency":   params.Currency,
 		"amount":     formatAmount(params.Amount),
 		"notify_url": params.NotifyURL,
 	}
@@ -248,9 +269,10 @@ func (c *Client) CreatePayment(params *CreatePaymentParams) (*PaymentResponse, e
 	// Build request body
 	body := map[string]interface{}{
 		"api_key":    c.apiKey,
-		"timestamp":  timestamp,
+		"timestamp":  now,
 		"nonce":      nonce,
 		"order_id":   params.OrderID,
+		"currency":   params.Currency,
 		"amount":     params.Amount,
 		"notify_url": params.NotifyURL,
 		"signature":  signature,
@@ -336,6 +358,10 @@ func (c *Client) VerifyWebhookSignature(payload *WebhookPayload) bool {
 		"timestamp":            fmt.Sprintf("%d", payload.Timestamp),
 	}
 
+	params["currency"] = payload.Currency
+	if payload.IsTest != nil {
+		params["is_test"] = fmt.Sprint(*payload.IsTest)
+	}
 	if payload.ChainName != "" {
 		params["chain_name"] = payload.ChainName
 	}

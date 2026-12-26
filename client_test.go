@@ -82,6 +82,7 @@ func TestCreatePayment(t *testing.T) {
 
 		assert.Equal(t, "ORDER_001", body["order_id"])
 		assert.Equal(t, float64(100), body["amount"])
+		assert.Equal(t, "CNY", body["currency"])
 		assert.NotEmpty(t, body["signature"])
 
 		// Return mock response
@@ -91,6 +92,7 @@ func TestCreatePayment(t *testing.T) {
 			Data: &PaymentData{
 				TradeID:      "CP123456789",
 				OrderID:      "ORDER_001",
+				Currency:     "CNY",
 				Amount:       100,
 				ActualAmount: 15.6250,
 				Token:        "0xabc123",
@@ -116,6 +118,7 @@ func TestCreatePayment(t *testing.T) {
 	payment, err := client.CreatePayment(&CreatePaymentParams{
 		OrderID:   "ORDER_001",
 		Amount:    100.00,
+		Currency:  "CNY",
 		NotifyURL: "https://example.com/webhook",
 		ChainType: ChainBSC,
 	})

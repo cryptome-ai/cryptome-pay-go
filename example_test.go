@@ -23,6 +23,7 @@ func ExampleClient_CreatePayment() {
 	payment, err := client.CreatePayment(&cryptomepay.CreatePaymentParams{
 		OrderID:   fmt.Sprintf("ORDER_%d", time.Now().Unix()),
 		Amount:    100.00,
+		Currency:  "CNY",
 		NotifyURL: "https://example.com/webhook",
 		ChainType: cryptomepay.ChainBSC,
 	})
@@ -101,4 +102,3 @@ func ExampleClient_VerifyWebhookSignature() {
 		fmt.Println("Invalid signature!")
 	}
 }
-

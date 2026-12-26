@@ -1,3 +1,4 @@
+//go:build integration
 // +build integration
 
 package cryptomepay
@@ -64,6 +65,7 @@ func TestIntegration_CreatePayment(t *testing.T) {
 	resp, err := client.CreatePayment(&CreatePaymentParams{
 		OrderID:   orderID,
 		Amount:    10.00, // 10 CNY
+		Currency:  "CNY",
 		NotifyURL: "https://webhook.site/test-webhook",
 		ChainType: ChainBSC,
 	})
@@ -106,6 +108,7 @@ func TestIntegration_CreatePaymentWithUUID(t *testing.T) {
 	resp, err := client.CreatePayment(&CreatePaymentParams{
 		OrderID:   orderID,
 		Amount:    5.00,
+		Currency:  "CNY",
 		NotifyURL: "https://webhook.site/test-webhook",
 		ChainType: ChainTRC20,
 	})
@@ -137,6 +140,7 @@ func TestIntegration_CreatePaymentWithLongOrderID(t *testing.T) {
 	resp, err := client.CreatePayment(&CreatePaymentParams{
 		OrderID:   orderID,
 		Amount:    1.00,
+		Currency:  "CNY",
 		NotifyURL: "https://webhook.site/test-webhook",
 		ChainType: ChainBSC,
 	})
@@ -165,6 +169,7 @@ func TestIntegration_QueryPaymentByOrderID(t *testing.T) {
 	createResp, err := client.CreatePayment(&CreatePaymentParams{
 		OrderID:   orderID,
 		Amount:    1.00,
+		Currency:  "CNY",
 		NotifyURL: "https://webhook.site/test-webhook",
 		ChainType: ChainBSC,
 	})
@@ -201,6 +206,7 @@ func TestIntegration_QueryPaymentByTradeID(t *testing.T) {
 	createResp, err := client.CreatePayment(&CreatePaymentParams{
 		OrderID:   orderID,
 		Amount:    1.00,
+		Currency:  "CNY",
 		NotifyURL: "https://webhook.site/test-webhook",
 		ChainType: ChainBSC,
 	})
@@ -322,6 +328,7 @@ func TestIntegration_MultipleChains(t *testing.T) {
 			resp, err := client.CreatePayment(&CreatePaymentParams{
 				OrderID:   orderID,
 				Amount:    1.00,
+				Currency:  "CNY",
 				NotifyURL: "https://webhook.site/test-webhook",
 				ChainType: chain,
 			})
@@ -411,6 +418,7 @@ func TestIntegration_ErrorHandling(t *testing.T) {
 	resp1, err := client.CreatePayment(&CreatePaymentParams{
 		OrderID:   orderID,
 		Amount:    1.00,
+		Currency:  "CNY",
 		NotifyURL: "https://webhook.site/test-webhook",
 		ChainType: ChainBSC,
 	})
@@ -424,6 +432,7 @@ func TestIntegration_ErrorHandling(t *testing.T) {
 	resp2, err := client.CreatePayment(&CreatePaymentParams{
 		OrderID:   orderID,
 		Amount:    1.00,
+		Currency:  "CNY",
 		NotifyURL: "https://webhook.site/test-webhook",
 		ChainType: ChainBSC,
 	})
@@ -470,6 +479,7 @@ func BenchmarkCreatePayment(b *testing.B) {
 		client.CreatePayment(&CreatePaymentParams{
 			OrderID:   orderID,
 			Amount:    1.00,
+			Currency:  "CNY",
 			NotifyURL: "https://webhook.site/test",
 			ChainType: ChainBSC,
 		})
